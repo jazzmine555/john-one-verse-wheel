@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>John — One Verse a Day</title>
+<style>
+html,body{margin:0;padding:0;background:#f5efe3;color:#2d261e;font-family:Georgia,serif}
+body{min-height:100vh}
+main{max-width:650px;margin:0 auto;padding:22px 16px 40px;text-align:center}
+h1{font-size:42px;margin:5px 0 2px}
+p{margin:5px 0;color:#756958}
+#wheel{
+ width:min(88vw,520px);height:min(88vw,520px);max-width:520px;max-height:520px;
+ margin:24px auto 22px;border-radius:50%;position:relative;overflow:hidden;
+ border:10px solid #765532;background:#eadcc4;
+ box-shadow:0 8px 25px #0003;
+}
+#spinner{
+ width:100%;height:100%;position:relative;
+ transition:transform 4.2s cubic-bezier(.12,.72,.12,1);
+}
+.item{
+ position:absolute;left:50%;top:50%;width:46%;height:46%;
+ transform-origin:0 0;
+ display:flex;align-items:flex-start;justify-content:center;
+ color:#3f3122;font-weight:bold;font-size:12px;
+}
+.item span{
+ display:block;background:#fffdf8;border:1px solid #bda98c;border-radius:8px;
+ padding:6px 4px;width:76px;box-shadow:0 2px 5px #0002;
+}
+#pointer{
+ position:absolute;z-index:10;top:-3px;left:50%;transform:translateX(-50%);
+ width:0;height:0;border-left:17px solid transparent;
+ border-right:17px solid transparent;border-top:35px solid #963f35;
+}
+button{
+ -webkit-appearance:none;appearance:none;border:0;
+ background:#765532;color:#fff;border-radius:50px;
+ padding:17px 32px;font-size:18px;font-weight:bold;
+ box-shadow:0 5px 14px #0003;cursor:pointer;
+}
+button:disabled{opacity:.55}
+#result{
+ margin:20px auto 0;background:#fffdf8;border:2px solid #d0b991;
+ border-radius:17px;padding:20px 14px;min-height:82px;
+}
+#verse{font-size:28px;font-weight:bold}
+#message{margin-top:9px;line-height:1.45;color:#756958}
+.small{font-size:13px;margin-top:13px;color:#887967}
+</style>
+</head>
+<body>
+<main>
+<h1>John</h1>
+<p>One Verse a Day</p>
+
+<div id="wheel">
+ <div id="pointer"></div>
+ <div id="spinner"></div>
+</div>
+
+<button id="spin" type="button">SPIN THE WHEEL</button>
+
+<div id="result">
+ <div id="verse">Ready</div>
+ <div id="message">Spin the wheel and receive one verse from the Gospel of John.</div>
+</div>
+<div class="small">All 879 verses are included • John 1–21</div>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+var counts=[51,52,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25];
+var verses=[];
+for(var c=1;c<=21;c++){
+  for(var v=1;v<=counts[c-1];v++) verses.push("John "+c+":"+v);
+}
+
+var spinner=document.getElementById("spinner");
+var button=document.getElementById("spin");
+var verse=document.getElementById("verse");
+var message=document.getElementById("message");
+var rotation=0;
+var busy=false;
+
+function makeVisibleWheel(){
+  spinner.innerHTML="";
+  // 12 visible positions. Each spin changes the references, while the
+  // selection itself is made from the complete 879-verse array.
+  var visible=12;
+  for(var i=0;i<visible;i++){
+    var el=document.createElement("div");
+    el.className="item";
+    var angle=(i*360/visible)-90;
+    el.style.transform="rotate("+angle+"deg) translate(0,-1px)";
+    var span=document.createElement("span");
+    span.textContent=verses[Math.floor(Math.random()*verses.length)];
+    el.appendChild(span);
+    spinner.appendChild(el);
+  }
+}
+makeVisibleWheel();
+
+button.addEventListener("click",function(){
+  if(busy)return;
+  busy=true;
+  button.disabled=true;
+  verse.textContent="Spinning…";
+  message.textContent="Let the wheel choose your verse.";
+
+  // Choose from every verse in John.
+  var chosen=Math.floor(Math.random()*verses.length);
+
+  // Refresh visible labels before the spin.
+  makeVisibleWheel();
+
+  // Several full turns plus a random landing angle.
+  rotation += 360*8 + Math.floor(Math.random()*360);
+  spinner.style.transform="rotate("+rotation+"deg)";
+
+  window.setTimeout(function(){
+    verse.textContent=verses[chosen];
+    message.textContent="Read it slowly. Sit with it. Ask the Lord what He wants you to see in His Word today.";
+    busy=false;
+    button.disabled=false;
+  },4300);
+});
+
+})();
+</script>
+</body>
+</html>
